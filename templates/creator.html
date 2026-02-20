@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio — CoverComposer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="load-bars"><div class="lb"></div><div class="lb"></div><div class="lb"></div><div class="lb"></div><div class="lb"></div></div>
+        <p class="load-text" id="loadText">Composing your track</p>
+        <p class="load-sub" id="loadSub">Generating melody with Markov Chain</p>
+    </div>
+
+    <!-- Topbar -->
+    <nav class="topbar">
+        <a href="/" class="topbar-logo"><span class="dot"></span> COVERCOMPOSER™</a>
+        <div class="topbar-nav">
+            <a href="/creator" class="active">Creator</a>
+            <a href="/producer">Producer</a>
+        </div>
+        <div class="topbar-badge"><span class="live"></span> AI Engine Active</div>
+    </nav>
+
+    <!-- Page header -->
+    <div class="page-header">
+        <h1 class="page-title">Creator Studio</h1>
+        <p class="page-sub">Choose what you're making, or describe your ideal track. No music theory needed.</p>
+    </div>
+
+    <div class="creator-grid">
+        <form method="POST" action="/creator/generate" id="genForm">
+            <!-- Use Case Selection -->
+            <div class="usecase-section">
+                <div class="usecase-label">What are you making?</div>
+                <div class="usecase-grid" id="ucGrid">
+                    <div class="usecase-card" data-uc="instagram" onclick="selectUC(this)">
+                        <span class="uc-icon">📱</span>
+                        <div class="uc-name">Instagram Reel</div>
+                        <div class="uc-sub">Energetic · Pop · 110 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="youtube" onclick="selectUC(this)">
+                        <span class="uc-icon">🎥</span>
+                        <div class="uc-name">YouTube Vlog</div>
+                        <div class="uc-sub">Happy · Pop · 120 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="podcast" onclick="selectUC(this)">
+                        <span class="uc-icon">🎙</span>
+                        <div class="uc-name">Podcast Intro</div>
+                        <div class="uc-sub">Calm · Lo-Fi · 85 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="gaming" onclick="selectUC(this)">
+                        <span class="uc-icon">🎮</span>
+                        <div class="uc-name">Gaming Clip</div>
+                        <div class="uc-sub">Energetic · Electronic · 140 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="study" onclick="selectUC(this)">
+                        <span class="uc-icon">🧘</span>
+                        <div class="uc-name">Study / Focus</div>
+                        <div class="uc-sub">Calm · Lo-Fi · 75 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="cinematic" onclick="selectUC(this)">
+                        <span class="uc-icon">🎬</span>
+                        <div class="uc-name">Cinematic</div>
+                        <div class="uc-sub">Mysterious · Classical · 90 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="workout" onclick="selectUC(this)">
+                        <span class="uc-icon">💪</span>
+                        <div class="uc-name">Workout</div>
+                        <div class="uc-sub">Energetic · Rock · 150 BPM</div>
+                    </div>
+                    <div class="usecase-card" data-uc="chill" onclick="selectUC(this)">
+                        <span class="uc-icon">🌙</span>
+                        <div class="uc-name">Chill / Relax</div>
+                        <div class="uc-sub">Dreamy · Lo-Fi · 80 BPM</div>
+                    </div>
+                </div>
+                <input type="hidden" name="use_case" id="ucInput" value="">
+            </div>
+
+            <!-- OR divider -->
+            <div class="or-divider">Or describe what you want</div>
+
+            <!-- AI Prompt Box -->
+            <div class="prompt-section">
+                <div class="usecase-label">Describe your music</div>
+                <textarea class="prompt-box" name="prompt" id="promptBox" maxlength="300" placeholder="Example: I need a chill lo-fi beat for a study session, something relaxing with soft piano and gentle drums around 80 BPM..."></textarea>
+                <div class="prompt-counter"><span id="charCount">0</span> / 300 characters</div>
+            </div>
+
+            <!-- Hidden defaults -->
+            <input type="hidden" name="mood" value="Happy">
+            <input type="hidden" name="genre" value="Pop">
+            <input type="hidden" name="tempo" value="120">
+            <input type="hidden" name="style" value="Simple">
+            <input type="hidden" name="duration" value="16">
+
+            <!-- Generate -->
+            <div class="gen-row">
+                <button type="submit" class="btn btn-dark btn-gen">Generate Track →</button>
+            </div>
+            <div class="royalty-tag">All generated tracks are royalty-free for commercial use</div>
+        </form>
+
+        <!-- How It Works -->
+        <button class="how-toggle" id="howBtn" type="button">
+            <span>How It Works</span>
+            <span id="howArr">+</span>
+        </button>
+        <div class="how-body" id="howBody">
+            <div class="how-step"><div class="step-n">01</div><div class="step-t"><strong>Intent → Parameters:</strong> Your use-case or text prompt is mapped to mood, genre, tempo, and style automatically.</div></div>
+            <div class="how-step"><div class="step-n">02</div><div class="step-t"><strong>Scale Generation:</strong> Mood maps to a musical scale (Happy = Major, Calm = Pentatonic, Dark = Phrygian).</div></div>
+            <div class="how-step"><div class="step-n">03</div><div class="step-t"><strong>Markov Chain AI:</strong> A 2nd-order Markov Chain generates coherent melodies using probabilistic note transitions.</div></div>
+            <div class="how-step"><div class="step-n">04</div><div class="step-t"><strong>Multi-Track MIDI:</strong> 4 instruments layered — Melody, Chord Pad, Bass Line, and Drums.</div></div>
+            <div class="how-step"><div class="step-n">05</div><div class="step-t"><strong>Audio Synthesis:</strong> FluidSynth renders studio-quality WAV using General MIDI SoundFont.</div></div>
+        </div>
+    </div>
+
+    <script>
+        // Use case selection
+        function selectUC(el){
+            document.querySelectorAll('.usecase-card').forEach(c=>c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('ucInput').value=el.dataset.uc;
+            document.getElementById('promptBox').value=''; // Clear prompt if use case selected
+        }
+
+        // Prompt char counter
+        const pb=document.getElementById('promptBox'),cc=document.getElementById('charCount');
+        pb.addEventListener('input',()=>{
+            cc.textContent=pb.value.length;
+            if(pb.value.length>0){
+                document.querySelectorAll('.usecase-card').forEach(c=>c.classList.remove('selected'));
+                document.getElementById('ucInput').value='';
+            }
+        });
+
+        // Loading
+        const msgs=["Parsing your intent...","Mapping to musical parameters...","Generating Markov Chain melody...","Building chord progression...","Layering instruments...","Rendering audio with FluidSynth...","Almost ready..."];
+        document.getElementById('genForm').addEventListener('submit',function(e){
+            // Validate: need either use_case or prompt
+            const uc=document.getElementById('ucInput').value;
+            const pr=document.getElementById('promptBox').value.trim();
+            if(!uc && !pr){
+                e.preventDefault();
+                alert('Please select a use case or describe your music!');
+                return;
+            }
+            document.getElementById('loading').classList.add('active');
+            let i=0;
+            setInterval(()=>{if(i<msgs.length)document.getElementById('loadSub').textContent=msgs[i++]},700);
+        });
+
+        // How it works
+        document.getElementById('howBtn').onclick=()=>{
+            const b=document.getElementById('howBody'),a=document.getElementById('howArr');
+            b.classList.toggle('active');a.textContent=b.classList.contains('active')?'−':'+';
+        };
+    </script>
+</body>
+</html>

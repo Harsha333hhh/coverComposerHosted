@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composition — CoverComposer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="topbar">
+        <a href="/" class="topbar-logo"><span class="dot"></span> COVERCOMPOSER™</a>
+        <div class="topbar-nav">
+            <a href="/creator">Creator</a>
+            <a href="/producer" class="active">Producer</a>
+        </div>
+        <div class="topbar-badge"><span class="live"></span> AI Engine Active</div>
+    </nav>
+
+    <div class="result-strip two-col">
+        <!-- ===== LEFT: Main Content ===== -->
+        <div class="result-main">
+            <h2 style="font-family:var(--serif);font-size:2rem;letter-spacing:-1px;margin-bottom:20px">Your Composition</h2>
+
+            <!-- Metadata -->
+            <div class="meta-row">
+                <span class="meta-tag"><span class="label">Mood</span> {{ mood }}</span>
+                <span class="meta-tag"><span class="label">Genre</span> {{ genre }}</span>
+                <span class="meta-tag"><span class="label">Key</span> {{ key }}</span>
+                <span class="meta-tag"><span class="label">Scale</span> {{ scale_name }}</span>
+                <span class="meta-tag"><span class="label">Tempo</span> {{ tempo }} BPM</span>
+                <span class="meta-tag"><span class="label">Style</span> {{ style }}</span>
+                <span class="meta-tag"><span class="label">Intensity</span> {{ intensity }}%</span>
+            </div>
+
+            <!-- Visualizer -->
+            <div class="vis-bar-wrap" id="vis">
+                <div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div>
+                <div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div>
+            </div>
+
+            <!-- Audio Player -->
+            <div class="audio-block">
+                <audio controls preload="auto" id="mainAudio">
+                    <source src="/stream/{{ download_file }}" type="audio/wav">
+                </audio>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-row">
+                <a href="/download/{{ download_file }}" class="btn btn-dark btn-sm">⬇ Full Mix WAV</a>
+                <a href="/download/{{ stem_midis.full }}" class="btn btn-outline btn-sm">Full MIDI</a>
+                <a href="/producer" class="btn btn-accent btn-sm">↻ Compose Again</a>
+            </div>
+
+            <div class="royalty-tag" style="margin-top:20px">Royalty-free — WAV (studio) + MIDI stems available</div>
+
+            <!-- ===== STEMS PANEL ===== -->
+            <div class="panel" style="margin-top:32px">
+                <div class="panel-head"><span>Individual Stems</span><span style="font-weight:400;color:var(--text3)">WAV + MIDI</span></div>
+                <div class="panel-body">
+                    <div class="stem-row">
+                        <div class="stem-left"><div class="stem-dot melody"></div><span class="stem-name">Melody</span></div>
+                        <div class="stem-btns">
+                            <a href="/download/{{ stems.melody }}" class="stem-btn" title="WAV">⬇</a>
+                            <a href="/download/{{ stem_midis.melody }}" class="stem-btn" title="MIDI">♪</a>
+                        </div>
+                    </div>
+                    <div class="stem-row">
+                        <div class="stem-left"><div class="stem-dot chords"></div><span class="stem-name">Chord Pad</span></div>
+                        <div class="stem-btns">
+                            <a href="/download/{{ stems.chords }}" class="stem-btn" title="WAV">⬇</a>
+                            <a href="/download/{{ stem_midis.chords }}" class="stem-btn" title="MIDI">♪</a>
+                        </div>
+                    </div>
+                    <div class="stem-row">
+                        <div class="stem-left"><div class="stem-dot bass"></div><span class="stem-name">Bass Line</span></div>
+                        <div class="stem-btns">
+                            <a href="/download/{{ stems.bass }}" class="stem-btn" title="WAV">⬇</a>
+                            <a href="/download/{{ stem_midis.bass }}" class="stem-btn" title="MIDI">♪</a>
+                        </div>
+                    </div>
+                    <div class="stem-row">
+                        <div class="stem-left"><div class="stem-dot drums"></div><span class="stem-name">Drums</span></div>
+                        <div class="stem-btns">
+                            <a href="/download/{{ stems.drums }}" class="stem-btn" title="WAV">⬇</a>
+                            <a href="/download/{{ stem_midis.drums }}" class="stem-btn" title="MIDI">♪</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SCALE DISPLAY ===== -->
+            <div class="panel" style="margin-top:20px">
+                <div class="panel-head"><span>{{ key }} {{ scale_name }} Scale</span></div>
+                <div class="panel-body">
+                    <div class="scale-row">
+                        {% for note in scale_notes %}
+                        <span class="note-chip">{{ note }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== FAMILY CHORDS ===== -->
+            <div class="panel" style="margin-top:20px">
+                <div class="panel-head"><span>Family Chords — Diatonic to {{ key }} {{ scale_name }}</span></div>
+                <div class="panel-body">
+                    <table class="chord-table">
+                        <thead>
+                            <tr>
+                                <th>Numeral</th>
+                                <th>Chord</th>
+                                <th>Quality</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for chord in family_chords %}
+                            <tr>
+                                <td>{{ chord.numeral }}</td>
+                                <td style="font-weight:600">{{ chord.name }}</td>
+                                <td>
+                                    <span class="chord-quality {% if chord.quality == 'Major' %}major{% elif chord.quality == 'Minor' %}minor{% elif chord.quality == 'Dim' %}dim{% elif chord.quality == 'Aug' %}aug{% endif %}">
+                                        {{ chord.quality }}
+                                    </span>
+                                </td>
+                                <td style="font-family:var(--mono);font-size:0.8rem;color:var(--text2)">{{ chord.notes }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RIGHT: Lyrics Inspiration ===== -->
+        <div class="result-side">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+                <div class="side-label" style="margin-bottom:0">Lyrics Inspiration</div>
+                <button class="tap-btn" onclick="refreshLyrics()" style="font-size:0.68rem;padding:6px 12px">Refresh</button>
+            </div>
+
+            <p style="font-size:0.78rem;color:var(--text3);margin-bottom:20px;line-height:1.5;font-family:var(--mono)">
+                Mood-matched lyric ideas for <strong style="color:var(--text)">{{ mood }}</strong> compositions. Play the track and hum along.
+            </p>
+
+            <div id="lyricsPanel">
+                {% for line in lyrics %}
+                <div class="lyric-line">"{{ line }}"</div>
+                {% endfor %}
+            </div>
+
+            <div class="side-tip">
+                💡 Tip: Use these as inspiration for songwriting. Pin phrases that resonate with the melody and build your lyrics from there.
+            </div>
+
+            <!-- Mini chord reference -->
+            <div style="margin-top:28px">
+                <div class="side-label">Chord Progression Used</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    {% for chord in family_chords[:4] %}
+                    <span class="meta-tag" style="font-size:0.72rem">{{ chord.numeral }} — {{ chord.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Key info -->
+            <div style="margin-top:24px">
+                <div class="side-label">Key Information</div>
+                <div style="font-family:var(--mono);font-size:0.78rem;color:var(--text2);line-height:2">
+                    Key: <strong style="color:var(--text)">{{ key }}</strong><br>
+                    Scale: <strong style="color:var(--text)">{{ scale_name }}</strong><br>
+                    Tempo: <strong style="color:var(--text)">{{ tempo }} BPM</strong><br>
+                    Genre: <strong style="color:var(--text)">{{ genre }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Visualizer sync
+        const audio=document.getElementById('mainAudio');
+        const bars=document.querySelectorAll('.vis-bar-wrap .vbar');
+        bars.forEach(b=>b.style.animationPlayState='paused');
+        audio.addEventListener('play',()=>bars.forEach(b=>b.style.animationPlayState='running'));
+        audio.addEventListener('pause',()=>bars.forEach(b=>b.style.animationPlayState='paused'));
+        audio.addEventListener('ended',()=>bars.forEach(b=>b.style.animationPlayState='paused'));
+
+        // Refresh lyrics
+        async function refreshLyrics(){
+            try{
+                const res=await fetch('/api/lyrics/{{ mood }}');
+                const data=await res.json();
+                const p=document.getElementById('lyricsPanel');
+                p.innerHTML='';
+                data.forEach(l=>{
+                    const d=document.createElement('div');
+                    d.className='lyric-line';
+                    d.textContent='"'+l+'"';
+                    p.appendChild(d);
+                });
+            }catch(e){}
+        }
+    </script>
+</body>
+</html>

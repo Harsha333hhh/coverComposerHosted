@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Track — CoverComposer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="topbar">
+        <a href="/" class="topbar-logo"><span class="dot"></span> COVERCOMPOSER™</a>
+        <div class="topbar-nav">
+            <a href="/creator" class="active">Creator</a>
+            <a href="/producer">Producer</a>
+        </div>
+        <div class="topbar-badge"><span class="live"></span> AI Engine Active</div>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="page-title">Your Track is Ready</h1>
+        <p class="page-sub">Generated with AI — ready to use in your content.</p>
+    </div>
+
+    <div class="creator-grid">
+        <!-- Meta tags -->
+        <div class="meta-row">
+            <span class="meta-tag"><span class="label">Mood</span> {{ mood }}</span>
+            <span class="meta-tag"><span class="label">Genre</span> {{ genre }}</span>
+            <span class="meta-tag"><span class="label">Tempo</span> {{ tempo }} BPM</span>
+            <span class="meta-tag"><span class="label">Style</span> {{ style }}</span>
+        </div>
+
+        <!-- Visualizer -->
+        <div class="vis-bar-wrap" id="vis">
+            <div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div>
+            <div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div>
+        </div>
+
+        <!-- Audio -->
+        <div class="audio-block">
+            <audio controls preload="auto" id="audio">
+                <source src="/stream/{{ download_file }}" type="audio/wav">
+            </audio>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-row">
+            <a href="/download/{{ download_file }}" class="btn btn-dark btn-sm">⬇ Download WAV</a>
+            <a href="/creator" class="btn btn-outline btn-sm">↻ Generate Again</a>
+            <a href="/" class="btn btn-outline btn-sm">← Back to Home</a>
+        </div>
+
+        <div class="royalty-tag" style="margin-top:24px">Royalty-free for personal and commercial use — no attribution required</div>
+
+        <!-- How It Works -->
+        <button class="how-toggle" id="howBtn" type="button">
+            <span>Track Generation Details</span>
+            <span id="howArr">+</span>
+        </button>
+        <div class="how-body" id="howBody">
+            <div class="how-step"><div class="step-n">01</div><div class="step-t"><strong>"{{ mood }}"</strong> mood was mapped to its corresponding musical scale.</div></div>
+            <div class="how-step"><div class="step-n">02</div><div class="step-t">A <strong>2nd-order Markov Chain</strong> generated the melody sequence.</div></div>
+            <div class="how-step"><div class="step-n">03</div><div class="step-t"><strong>{{ genre }}</strong> genre instruments were assigned across 4 tracks.</div></div>
+            <div class="how-step"><div class="step-n">04</div><div class="step-t">FluidSynth rendered the final audio at <strong>{{ tempo }} BPM</strong>.</div></div>
+        </div>
+    </div>
+
+    <script>
+        const audio=document.getElementById('audio');
+        const bars=document.querySelectorAll('.vis-bar-wrap .vbar');
+        bars.forEach(b=>b.style.animationPlayState='paused');
+        audio.addEventListener('play',()=>bars.forEach(b=>b.style.animationPlayState='running'));
+        audio.addEventListener('pause',()=>bars.forEach(b=>b.style.animationPlayState='paused'));
+        audio.addEventListener('ended',()=>bars.forEach(b=>b.style.animationPlayState='paused'));
+        document.getElementById('howBtn').onclick=()=>{
+            const b=document.getElementById('howBody'),a=document.getElementById('howArr');
+            b.classList.toggle('active');a.textContent=b.classList.contains('active')?'−':'+';
+        };
+    </script>
+</body>
+</html>

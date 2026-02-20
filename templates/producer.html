@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producer Studio — CoverComposer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="load-bars"><div class="lb"></div><div class="lb"></div><div class="lb"></div><div class="lb"></div><div class="lb"></div></div>
+        <p class="load-text">Composing with AI</p>
+        <p class="load-sub" id="loadSub">Building Markov Chain melody</p>
+    </div>
+
+    <nav class="topbar">
+        <a href="/" class="topbar-logo"><span class="dot"></span> COVERCOMPOSER™</a>
+        <div class="topbar-nav">
+            <a href="/creator">Creator</a>
+            <a href="/producer" class="active">Producer</a>
+        </div>
+        <div class="topbar-badge"><span class="live"></span> AI Engine Active</div>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="page-title">Producer Studio</h1>
+        <p class="page-sub">Full control over key, scale, intensity, and style. AI handles composition.</p>
+    </div>
+
+    <div style="max-width:860px;margin:0 auto;padding:32px 40px 60px">
+        <form method="POST" action="/producer/generate" id="genForm">
+
+            <!-- Optional AI prompt -->
+            <div style="margin-bottom:28px">
+                <div class="usecase-label">AI Prompt (Optional)</div>
+                <textarea class="prompt-mini" name="prompt" maxlength="300" placeholder="Optional: describe what you want — e.g. 'dark cinematic tension builder with strings in D minor'"></textarea>
+            </div>
+
+            <div class="producer-form-grid">
+                <!-- Mood -->
+                <div class="fg">
+                    <label>Mood / Scale</label>
+                    <select name="mood" required>
+                        <option value="" disabled selected>Select mood</option>
+                        <option value="Happy">Happy — Major (Ionian)</option>
+                        <option value="Sad">Sad — Natural Minor</option>
+                        <option value="Energetic">Energetic — Lydian</option>
+                        <option value="Calm">Calm — Major Pentatonic</option>
+                        <option value="Dreamy">Dreamy — Minor Pentatonic</option>
+                        <option value="Dark">Dark — Phrygian</option>
+                        <option value="Hopeful">Hopeful — Major Extended</option>
+                        <option value="Mysterious">Mysterious — Harmonic Minor</option>
+                    </select>
+                </div>
+                <!-- Genre -->
+                <div class="fg">
+                    <label>Genre / Instruments</label>
+                    <select name="genre" required>
+                        <option value="" disabled selected>Select genre</option>
+                        <option value="Pop">Pop — Piano + Pad + E.Bass</option>
+                        <option value="Rock">Rock — OD Guitar + Dist + Pick Bass</option>
+                        <option value="Jazz">Jazz — Alto Sax + E.Piano + Upright</option>
+                        <option value="Electronic">Electronic — Square Lead + Synth</option>
+                        <option value="Lo-Fi">Lo-Fi — Vibes + Pad + Acoustic Bass</option>
+                        <option value="Classical">Classical — Violin + Strings + Cello</option>
+                    </select>
+                </div>
+                <!-- Key -->
+                <div class="fg">
+                    <label>Key</label>
+                    <select name="key" required>
+                        <option value="C" selected>C</option><option value="C#">C# / Db</option>
+                        <option value="D">D</option><option value="D#">D# / Eb</option>
+                        <option value="E">E</option><option value="F">F</option>
+                        <option value="F#">F# / Gb</option><option value="G">G</option>
+                        <option value="G#">G# / Ab</option><option value="A">A</option>
+                        <option value="A#">A# / Bb</option><option value="B">B</option>
+                    </select>
+                </div>
+                <!-- Style -->
+                <div class="fg">
+                    <label>Style</label>
+                    <select name="style" required>
+                        <option value="Simple">Simple — Steady rhythm</option>
+                        <option value="Complex" selected>Complex — Dynamic variation</option>
+                        <option value="Swing">Swing — Jazz timing</option>
+                    </select>
+                </div>
+                <!-- Tempo -->
+                <div class="fg">
+                    <label>Tempo — <span id="tempoVal">120</span> BPM</label>
+                    <div class="range-wrap">
+                        <input type="range" name="tempo" id="tempoSlider" class="range-input" min="40" max="220" value="120" oninput="document.getElementById('tempoVal').textContent=this.value">
+                    </div>
+                    <div class="tap-row">
+                        <button type="button" class="tap-btn" id="tapBtn">Tap Tempo</button>
+                        <span class="tap-out" id="tapOut"></span>
+                    </div>
+                </div>
+                <!-- Intensity -->
+                <div class="fg">
+                    <label>Intensity — <span id="intVal">50</span>%</label>
+                    <div class="range-wrap">
+                        <input type="range" name="intensity" class="range-input" min="10" max="100" value="50" oninput="document.getElementById('intVal').textContent=this.value">
+                    </div>
+                </div>
+                <!-- Duration -->
+                <div class="fg">
+                    <label>Duration</label>
+                    <select name="duration" required>
+                        <option value="8">Short (~5s)</option>
+                        <option value="16" selected>Medium (~10s)</option>
+                        <option value="32">Long (~20s)</option>
+                        <option value="48">Extended (~30s)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top:28px">
+                <button type="submit" class="btn btn-accent btn-gen" style="width:100%">Compose with AI →</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Tap tempo
+        let taps=[];
+        document.getElementById('tapBtn').addEventListener('click',()=>{
+            const now=Date.now();taps.push(now);
+            if(taps.length>1){
+                if(taps.length>6)taps=taps.slice(-6);
+                let iv=[];for(let i=1;i<taps.length;i++)iv.push(taps[i]-taps[i-1]);
+                const avg=iv.reduce((a,b)=>a+b)/iv.length;
+                const bpm=Math.round(60000/avg);
+                if(bpm>=40&&bpm<=220){
+                    document.getElementById('tempoSlider').value=bpm;
+                    document.getElementById('tempoVal').textContent=bpm;
+                    document.getElementById('tapOut').textContent=bpm+' BPM';
+                }
+            }
+            clearTimeout(window.tt);
+            window.tt=setTimeout(()=>{taps=[];document.getElementById('tapOut').textContent=''},2500);
+        });
+
+        // Loading
+        const msgs=["Analyzing parameters...","Building Markov Chain melody...","Generating chord progressions...","Rendering melody stem...","Rendering chord pad...","Rendering bass line...","Rendering drums...","Mixing final output..."];
+        document.getElementById('genForm').addEventListener('submit',()=>{
+            document.getElementById('loading').classList.add('active');
+            let i=0;setInterval(()=>{if(i<msgs.length)document.getElementById('loadSub').textContent=msgs[i++]},900);
+        });
+    </script>
+</body>
+</html>
